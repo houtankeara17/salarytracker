@@ -1,0 +1,612 @@
+{
+  "info": {
+    "name": "MoneyTrack API",
+    "description": "MoneyTrack - Salary & Expense Tracker API\n\nHOW TO USE AUTHENTICATION:\n1. Run 'Register' or 'Login' request\n2. Copy the 'token' value from the response\n3. Set the {{token}} variable: Click collection \u2192 Variables \u2192 Set 'token' to your token\n4. All other endpoints use Bearer {{token}} in the Authorization header automatically\n\nBASE URL: http://localhost:5000/api\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "PASTE_TOKEN_HERE",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dara Sok\",\n  \"email\": \"dara@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Register new user. Returns token + user object."
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dara@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Login. Copy the 'token' from response into the Bearer Token of other requests."
+          }
+        },
+        {
+          "name": "Get Me (Protected)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Get current logged-in user info."
+          }
+        },
+        {
+          "name": "Update Profile (Protected)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"language\": \"kh\",\n  \"theme\": \"dark\",\n  \"currency\": \"KHR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Password (Protected)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/auth/password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout (Protected)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "description": "Check if server is running"
+      }
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary",
+            "description": "Get full dashboard summary including current month salary, saving, expense stats, category breakdown"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salaries",
+      "item": [
+        {
+          "name": "Get All Salaries",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/salaries?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "salaries"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "Filter by year (optional)"
+                }
+              ]
+            },
+            "description": "Get all salary records. Filter by year using ?year=2026"
+          }
+        },
+        {
+          "name": "Create Salary",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/salaries",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"March\",\n  \"year\": 2026,\n  \"amount\": 320,\n  \"currency\": \"USD\",\n  \"exchangeRate\": 4100,\n  \"noted\": \"Monthly salary\"\n}"
+            },
+            "description": "Create a new salary record. month must be full English name (January, February, etc.)"
+          }
+        },
+        {
+          "name": "Update Salary",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/salaries/SALARY_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 400,\n  \"noted\": \"Updated salary\"\n}"
+            },
+            "description": "Update salary by ID. Replace SALARY_ID_HERE with actual MongoDB _id"
+          }
+        },
+        {
+          "name": "Delete Salary",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/salaries/SALARY_ID_HERE",
+            "description": "Delete salary record by ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savings",
+      "item": [
+        {
+          "name": "Get All Savings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/savings"
+          }
+        },
+        {
+          "name": "Create Saving",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/savings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"March\",\n  \"year\": 2026,\n  \"amount\": 100,\n  \"currency\": \"USD\",\n  \"exchangeRate\": 4100,\n  \"noted\": \"Monthly saving goal\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Saving",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/savings/SAVING_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 120\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Saving",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/savings/SAVING_ID_HERE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "Get All Expenses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses?month=3&year=2026&category=food",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "3",
+                  "description": "Month number 1-12 (optional)"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "Year (optional)"
+                },
+                {
+                  "key": "category",
+                  "value": "food",
+                  "description": "food|coffee|water|transport|clothing|health|entertainment|education|utilities|shopping|other (optional)"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-03-01",
+                  "description": "Single date YYYY-MM-DD (optional)"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2026-03-01",
+                  "description": "Date range start (optional)"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-03-31",
+                  "description": "Date range end (optional)"
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "cash",
+                  "description": "cash|qr|card|transfer (optional)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Expense (Cash)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/expenses",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Lunch at restaurant\",\n  \"category\": \"food\",\n  \"quantity\": 1,\n  \"date\": \"2026-03-01\",\n  \"amount\": 5.50,\n  \"currency\": \"USD\",\n  \"exchangeRate\": 4100,\n  \"paymentMethod\": \"cash\",\n  \"noted\": \"Lunch with colleagues\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Expense (QR + KHR)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/expenses",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Coffee\",\n  \"category\": \"coffee\",\n  \"quantity\": 2,\n  \"date\": \"2026-03-01\",\n  \"amount\": 6000,\n  \"currency\": \"KHR\",\n  \"exchangeRate\": 4100,\n  \"paymentMethod\": \"qr\",\n  \"imageQr\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\",\n  \"noted\": \"Morning coffee\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Expense Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/expenses/stats",
+            "description": "Get daily/weekly/monthly/yearly expense statistics"
+          }
+        },
+        {
+          "name": "Update Expense",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/expenses/EXPENSE_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 7.00,\n  \"noted\": \"Updated note\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Expense",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/expenses/EXPENSE_ID_HERE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trips",
+      "item": [
+        {
+          "name": "Get All Trips",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trips?status=planned"
+          }
+        },
+        {
+          "name": "Create Trip",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/trips",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Japan Trip\",\n  \"destination\": \"Tokyo, Japan\",\n  \"targetAmount\": 2000,\n  \"savedAmount\": 500,\n  \"currency\": \"USD\",\n  \"startDate\": \"2026-12-20\",\n  \"endDate\": \"2027-01-05\",\n  \"status\": \"planned\",\n  \"noted\": \"Dream vacation\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Trip",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/trips/TRIP_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"savedAmount\": 800,\n  \"status\": \"ongoing\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Trip",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/trips/TRIP_ID_HERE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goals",
+      "item": [
+        {
+          "name": "Get All Goals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/goals"
+          }
+        },
+        {
+          "name": "Create Goal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/goals",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buy MacBook Pro\",\n  \"description\": \"MacBook Pro M4\",\n  \"targetAmount\": 2500,\n  \"savedAmount\": 300,\n  \"currency\": \"USD\",\n  \"targetDate\": \"2026-12-31\",\n  \"status\": \"ongoing\",\n  \"noted\": \"Save $100/month\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Goal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/goals/GOAL_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"savedAmount\": 500\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Goal",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/goals/GOAL_ID_HERE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Givings",
+      "item": [
+        {
+          "name": "Get All Givings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/givings"
+          }
+        },
+        {
+          "name": "Create Giving",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/givings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Help family\",\n  \"recipient\": \"Mom\",\n  \"targetAmount\": 200,\n  \"givenAmount\": 100,\n  \"currency\": \"USD\",\n  \"status\": \"ongoing\",\n  \"noted\": \"Monthly support\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Giving",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/givings/GIVING_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"givenAmount\": 200,\n  \"status\": \"completed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Giving",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/givings/GIVING_ID_HERE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Others",
+      "item": [
+        {
+          "name": "Get All Others",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/others"
+          }
+        },
+        {
+          "name": "Create Other",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/others",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Internet Bill\",\n  \"description\": \"Monthly internet\",\n  \"targetAmount\": 30,\n  \"paidAmount\": 0,\n  \"currency\": \"USD\",\n  \"status\": \"ongoing\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Other",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/others/OTHER_ID_HERE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paidAmount\": 30,\n  \"status\": \"completed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Other",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/others/OTHER_ID_HERE"
+          }
+        }
+      ]
+    }
+  ]
+}
